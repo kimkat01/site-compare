@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>柴学園HP 新旧比較</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    background: #1f2937;
+    color: white;
+    padding: 8px 0;
+    flex-shrink: 0;
+  }
+  .col-header {
+    flex: 1;
+    text-align: center;
+    font-size: 15px;
+    padding: 4px 8px;
+  }
+  .col-header .label {
+    font-weight: bold;
+    margin-right: 8px;
+  }
+  .col-header a {
+    color: #93c5fd;
+    text-decoration: none;
+    font-size: 12px;
+    word-break: break-all;
+  }
+  .col-header a:hover { text-decoration: underline; }
+  .divider-header {
+    width: 4px;
+    background: #111827;
+    flex-shrink: 0;
+  }
+  main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .scale-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1600px;
+    height: 2400px;
+    border: none;
+    transform-origin: 0 0;
+  }
+  .divider {
+    width: 4px;
+    background: #d1d5db;
+    flex-shrink: 0;
+  }
+  .fallback {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 24px;
+    text-align: center;
+    color: #374151;
+    background: #f3f4f6;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="col-header">
+    <span class="label">旧サイト</span>
+    <a href="https://www.gakuhou-shibagakuen.com/" target="_blank" rel="noopener">https://www.gakuhou-shibagakuen.com/</a>
+  </div>
+  <div class="divider-header"></div>
+  <div class="col-header">
+    <span class="label">新サイト</span>
+    <a href="https://www.gakuhou-shibagakuen.com/houjin10" target="_blank" rel="noopener">https://www.gakuhou-shibagakuen.com/houjin10</a>
+  </div>
+</header>
+
+<main>
+  <div class="pane">
+    <div class="scale-wrap">
+      <iframe id="oldSite" src="https://www.gakuhou-shibagakuen.com/"></iframe>
+    </div>
+    <div class="fallback" id="oldFallback">
+      このサイトは埋め込み表示（iframe）がブロックされている可能性があります。<br>
+      上の「旧サイト」リンクを新しいタブで開いて、左右に並べて表示してください。
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="pane">
+    <div class="scale-wrap">
+      <iframe id="newSite" src="https://www.gakuhou-shibagakuen.com/houjin10"></iframe>
+    </div>
+    <div class="fallback" id="newFallback">
+      このサイトは埋め込み表示（iframe）がブロックされている可能性があります。<br>
+      上の「新サイト」リンクを新しいタブで開いて、左右に並べて表示してください。
+    </div>
+  </div>
+</main>
+
+<script>
+  // 実際のサイト幅(1600px)を、表示できる横幅に合わせて縮小する
+  const SITE_WIDTH = 1600;
+  function fitScale() {
+    document.querySelectorAll('.scale-wrap').forEach(wrap => {
+      const iframe = wrap.querySelector('iframe');
+      const scale = wrap.clientWidth / SITE_WIDTH;
+      iframe.style.transform = `scale(${scale})`;
+      iframe.style.height = (wrap.clientHeight / scale) + 'px';
+    });
+  }
+  window.addEventListener('load', fitScale);
+  window.addEventListener('resize', fitScale);
+  fitScale();
+
+  // iframeが空白のまま（ブロックされている）場合にフォールバック文言を出す簡易チェック
+  function checkFrame(iframeId, fallbackId) {
+    const frame = document.getElementById(iframeId);
+    const fallback = document.getElementById(fallbackId);
+    let loaded = false;
+    frame.addEventListener('load', () => { loaded = true; });
+    setTimeout(() => {
+      try {
+        // クロスオリジンなので中身は読めないが、loadイベントが発火したかだけ見る
+        if (!loaded) {
+          fallback.style.display = 'flex';
+          frame.style.display = 'none';
+        }
+      } catch (e) {
+        fallback.style.display = 'flex';
+        frame.style.display = 'none';
+      }
+    }, 4000);
+  }
+  checkFrame('oldSite', 'oldFallback');
+  checkFrame('newSite', 'newFallback');
+</script>
+
+</body>
+</html>
